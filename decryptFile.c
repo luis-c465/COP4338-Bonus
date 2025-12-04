@@ -37,25 +37,59 @@
 
 int decryptFile(const char *inputFile, const char *outputFile, int **matrix, int size)
 {
+    // Input validation
+    if (inputFile == NULL || outputFile == NULL || matrix == NULL)
+    {
+        return FAILURE;
+    }
+    if (size < MIN_MATRIX_SIZE || size > MAX_MATRIX_SIZE)
+    {
+        return FAILURE;
+    }
 
-    // TODO: Validate input parameters
-    // Check for NULL pointers and valid size range
+    FILE *fin = fopen(inputFile, "rb");
+    if (fin == NULL)
+    {
+        return FAILURE;
+    }
 
-    // TODO: Open input file for reading (⚠️ BINARY mode "rb")
-    // Check if fopen succeeded
+    FILE *fout = fopen(outputFile, "w");
+    if (fout == NULL)
+    {
+        fclose(fin);
+        return FAILURE;
+    }
 
-    // TODO: Open output file for writing (text mode)
-    // Check if fopen succeeded
-    // If it fails, close input file first
+    // Setup counters & variables
+    int ch;
+    long byteIndex = 0;
+    int elementsInMatrix = size * size;
 
-    // TODO: Implement decryption loop
-    // - Use fgetc() to read encrypted bytes
-    // - Calculate matrix position (same as encryption)
-    // - Track byte position (starts at 0, increments each byte)
-    // - Apply XOR operation (same as encryption)
-    // - Use fputc() to write decrypted bytes
-    // - Handle fputc errors
+    while ((ch = fgetc(fin)) != EOF)
+    {
+        // a. Determine position in encryption matrix
+        int flatIndex = byteIndex % elementsInMatrix;
+        int row = flatIndex / size;
+        int col = flatIndex % size;
 
-    // TODO: Cleanup
-    // Close both files
+        // b. Apply description
+        int decryptedVal = ch ^ matrix[row][col];
+
+        // c. Write decrypted byte to output file
+        if (fputc(decryptedVal, fout) == EOF)
+        {
+            fclose(fin);
+            fclose(fout);
+            return FAILURE;
+        }
+
+        // d. Increment byte counter
+        byteIndex++;
+    }
+
+    // Cleanup
+    fclose(fin);
+    fclose(fout);
+
+    return SUCCESS;
 }
